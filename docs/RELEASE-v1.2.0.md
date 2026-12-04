@@ -7,7 +7,7 @@
 - **DavDisk-1.2.0-win-x64-with-rclone.zip**：推荐，已包含 rclone；仍需安装 [WinFsp](https://winfsp.dev/rel/)。
 - **DavDisk-1.2.0-win-x64-lite.zip**：精简版，需要自行提供 rclone.exe。
 - **DavDisk-1.2.0-icon-assets.zip**：原创 SVG、PNG 和多尺寸 ICO，包含绿色已挂载、灰色未挂载托盘图标，按 MIT 许可提供。
-- **DavDisk-1.2.0-使用说明.html**：包含图片的离线中文说明书，下载后可直接用浏览器打开。
+- **DavDisk-1.2.0-guide-zh-CN.html**：包含图片的离线中文说明书，下载后可直接用浏览器打开。
 - **SHA256SUMS.txt**：下载附件的 SHA-256 校验值。
 
 系统要求：Windows 10/11 x64、.NET Framework 4.8 和 WinFsp。完整解压后运行 DavDisk.exe。

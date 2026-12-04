@@ -15,4 +15,13 @@ if (Test-Path -LiteralPath $rclone) {
 }
 $artwork = @('DavDisk.svg','DavDisk.ico','DavDisk.png','DavDisk-mounted.ico','DavDisk-mounted.png','DavDisk-unmounted.ico','DavDisk-unmounted.png','README.md') | ForEach-Object { Join-Path $root "assets\$_" }
 Compress-Archive -LiteralPath ($artwork + @(Join-Path $root 'LICENSE')) -DestinationPath (Join-Path $release 'DavDisk-1.2.0-icon-assets.zip') -CompressionLevel Optimal -Force
+$guideName = 'DavDisk-1.2.0-guide-zh-CN.html'
+Copy-Item -LiteralPath (Join-Path $root 'docs\使用说明.html') -Destination (Join-Path $release $guideName) -Force
+$assetNames = @('DavDisk-1.2.0-win-x64-lite.zip', 'DavDisk-1.2.0-icon-assets.zip', $guideName)
+if (Test-Path -LiteralPath $rclone) { $assetNames += 'DavDisk-1.2.0-win-x64-with-rclone.zip' }
+$checksums = foreach ($assetName in $assetNames) {
+    $hash = (Get-FileHash -LiteralPath (Join-Path $release $assetName) -Algorithm SHA256).Hash.ToLowerInvariant()
+    "$hash  $assetName"
+}
+[IO.File]::WriteAllLines((Join-Path $release 'SHA256SUMS.txt'), [string[]]$checksums, [Text.UTF8Encoding]::new($false))
 Get-ChildItem -LiteralPath $release -Filter '*.zip' | ForEach-Object { [PSCustomObject]@{ Name = $_.Name; Bytes = $_.Length; SHA256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash } } | Format-Table -AutoSize
