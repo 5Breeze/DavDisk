@@ -1,0 +1,16 @@
+dist/
+tools/
+test-output/
+release/
+*.user
+*.pdb
+settings.json*
+rclone.conf*
+.env
+.env.*
+*.log
+*.tmp
+*.key
+*.pem
+__pycache__/
+.publish/

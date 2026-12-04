@@ -1,0 +1,179 @@
+<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Name="Surface" CornerRadius="3" BorderThickness="1" BorderBrush="#B8FFFFFF"
+        SnapsToDevicePixels="True">
+  <Border.Background>
+    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Color="#BAFFFFFF" Offset="0"/><GradientStop Color="#9CFBFCFF" Offset="0.55"/><GradientStop Color="#B2FFFFFF" Offset="1"/>
+    </LinearGradientBrush>
+  </Border.Background>
+  <Border.Resources>
+    <SolidColorBrush x:Key="Ink" Color="#1B2330"/>
+    <SolidColorBrush x:Key="Muted" Color="#4F5865"/>
+    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Ink}"/></Style>
+    <Style TargetType="Button">
+      <Setter Property="Height" Value="38"/><Setter Property="Padding" Value="13,0"/>
+      <Setter Property="Background" Value="#6CFFFFFF"/><Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="BorderBrush" Value="#A0FFFFFF"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="FontSize" Value="12"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="Body" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Body" Property="Opacity" Value="0.82"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="Body" Property="Opacity" Value="0.60"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="#6979ED"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Body" Property="Opacity" Value="0.4"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Height" Value="44"/><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Background"><Setter.Value><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#6D7CF0" Offset="0"/><GradientStop Color="#6472E3" Offset="1"/></LinearGradientBrush></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Icon" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Width" Value="28"/><Setter Property="Height" Value="28"/><Setter Property="Padding" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="#626B7C"/>
+    </Style>
+    <Style x:Key="Dot" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Width" Value="12"/><Setter Property="Height" Value="12"/><Setter Property="Padding" Value="0"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Margin" Value="0,0,8,0"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="Light" Background="{TemplateBinding Background}" CornerRadius="6"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Light" Property="Opacity" Value="0.8"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="Light" Property="Opacity" Value="0.78"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Light" Property="BorderThickness" Value="1"/><Setter TargetName="Light" Property="BorderBrush" Value="#343B48"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Height" Value="35"/><Setter Property="Padding" Value="10,0"/><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="Background" Value="#B8FFFFFF"/>
+      <Setter Property="BorderBrush" Value="#98FFFFFF"/><Setter Property="BorderThickness" Value="1"/><Setter Property="FontSize" Value="12"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+        <Border x:Name="Box" CornerRadius="3" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}"><ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#8390E8"/><Setter TargetName="Box" Property="Background" Value="#B2FFFFFF"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value="0.78"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="PasswordBox">
+      <Setter Property="Height" Value="35"/><Setter Property="Padding" Value="10,0"/><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="FontSize" Value="12"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="PasswordBox">
+        <Border x:Name="Box" CornerRadius="3" Background="#B8FFFFFF" BorderBrush="#98FFFFFF" BorderThickness="1" Padding="{TemplateBinding Padding}"><ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#8390E8"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value="0.78"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="#444E5C"/><Setter Property="FontSize" Value="11"/><Setter Property="Margin" Value="0,5,0,5"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+        <DockPanel LastChildFill="True">
+          <Border x:Name="Track" DockPanel.Dock="Right" Width="30" Height="18" CornerRadius="3" Background="#271E2942" Margin="12,0,0,0">
+            <Ellipse x:Name="Thumb" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="2,0"/>
+          </Border>
+          <ContentPresenter VerticalAlignment="Center"/>
+        </DockPanel>
+        <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Track" Property="Background" Value="#7B88E6"/><Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.7"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Track" Property="BorderBrush" Value="#4754B4"/><Setter TargetName="Track" Property="BorderThickness" Value="1"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Height" Value="34"/><Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="Padding" Value="9,5"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+        <Grid>
+          <ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+            <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="#70FFFFFF" BorderBrush="#A0FFFFFF" BorderThickness="1" CornerRadius="3"><TextBlock Text="⌄" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,3" Foreground="#7B8294"/></Border></ControlTemplate></ToggleButton.Template>
+          </ToggleButton>
+          <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" Margin="10,0,26,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+          <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+            <Border Background="#F8F9FC" CornerRadius="3" BorderBrush="#DBDEEA" BorderThickness="1" Padding="4" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"><ScrollViewer MaxHeight="220"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer></Border>
+          </Popup>
+        </Grid>
+        <ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.7"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="Expander">
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Expander">
+        <StackPanel>
+          <ToggleButton x:Name="Toggle" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" HorizontalContentAlignment="Stretch" Cursor="Hand" Height="34" Focusable="True">
+            <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Grid Background="Transparent"><ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/><TextBlock Text="⌄" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#8991A3"/></Grid></ControlTemplate></ToggleButton.Template>
+            <TextBlock Text="{TemplateBinding Header}" FontSize="11" Foreground="#4B5563"/>
+          </ToggleButton>
+          <ContentPresenter x:Name="ExpandSite" Visibility="Collapsed" Margin="0,4,0,4"/>
+        </StackPanel>
+        <ControlTemplate.Triggers><Trigger Property="IsExpanded" Value="True"><Setter TargetName="ExpandSite" Property="Visibility" Value="Visible"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="FieldLabel" TargetType="TextBlock"><Setter Property="FontSize" Value="10"/><Setter Property="Foreground" Value="#4F5865"/><Setter Property="Margin" Value="1,10,0,5"/></Style>
+  </Border.Resources>
+  <ScrollViewer x:Name="Viewport" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Padding="22,18,22,16" CanContentScroll="False">
+    <StackPanel>
+      <Grid x:Name="DragArea" Height="27" Background="Transparent">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="CloseButton" Style="{StaticResource Dot}" Background="#F48B88" ToolTip="收起到托盘" AutomationProperties.Name="收起到托盘"/>
+          <Button x:Name="MinimizeButton" Style="{StaticResource Dot}" Background="#EDC46E" ToolTip="最小化到托盘" AutomationProperties.Name="最小化到托盘"/>
+          <Button x:Name="PinButton" Style="{StaticResource Dot}" Background="#91C8AC" ToolTip="切换置顶" AutomationProperties.Name="切换置顶"/>
+        </StackPanel>
+        <TextBlock Text="DAVDISK" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="10" FontWeight="SemiBold" Foreground="#5C6572" IsHitTestVisible="False"/>
+        <Button x:Name="SettingsButton" Style="{StaticResource Icon}" Content="&#xE713;" HorizontalAlignment="Right" ToolTip="连接设置" AutomationProperties.Name="连接设置"/>
+      </Grid>
+      <Grid Margin="0,19,0,18">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="52"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Image x:Name="BrandIcon" Width="44" Height="44" VerticalAlignment="Center" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="DavDisk 云盘图标"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="云盘，就在手边。" FontSize="19" FontWeight="SemiBold"/><TextBlock Text="一个轻盈的 WebDAV 磁盘" Foreground="#5C6572" FontSize="10" Margin="0,5,0,0"/></StackPanel>
+      </Grid>
+      <Border CornerRadius="3" Background="#99FFFFFF" BorderBrush="#B0FFFFFF" BorderThickness="1" Padding="16,14">
+        <StackPanel>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel><TextBlock x:Name="DiskTitle" Text="WebDAV" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="245"/><TextBlock x:Name="ServerHint" Text="等待连接你的服务器" FontSize="10" Foreground="#596370" Margin="0,5,0,0" TextTrimming="CharacterEllipsis" MaxWidth="245"/></StackPanel>
+            <TextBlock x:Name="DriveLabel" Grid.Column="1" Text="W:" FontSize="25" FontWeight="Light" Foreground="#7481C9" VerticalAlignment="Center" Margin="12,0,0,0"/>
+          </Grid>
+          <Border Height="1" Background="#20FFFFFF" Margin="0,13,0,10"/>
+          <Grid><TextBlock Text="存储空间" FontSize="10" Foreground="#626B78"/><TextBlock x:Name="QuotaLabel" Text="连接后识别容量" FontSize="10" HorizontalAlignment="Right" Foreground="#596370"/></Grid>
+          <ProgressBar x:Name="QuotaBar" Minimum="0" Maximum="100" Height="4" Margin="0,9,0,0" Foreground="#9CA7E8" Background="#142A3554" BorderThickness="0">
+            <ProgressBar.Template><ControlTemplate TargetType="ProgressBar"><Grid><Border Background="{TemplateBinding Background}" CornerRadius="2"/><Border x:Name="PART_Track" Background="Transparent"/><Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="2" HorizontalAlignment="Left"/></Grid></ControlTemplate></ProgressBar.Template>
+          </ProgressBar>
+        </StackPanel>
+      </Border>
+      <Grid Margin="2,13,0,13"><Grid.ColumnDefinitions><ColumnDefinition Width="11"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Ellipse x:Name="StatusDot" Width="5" Height="5" Fill="#A7AEBE" VerticalAlignment="Top" Margin="0,5,0,0"/>
+        <StackPanel Grid.Column="1"><TextBlock x:Name="StatusText" Text="准备就绪" FontSize="11" Foreground="#424C59"/><TextBlock x:Name="DetailText" Text="设置好连接，就可以挂载。" FontSize="10" Foreground="#56606C" Margin="0,4,0,0" TextWrapping="Wrap" MaxHeight="31" TextTrimming="CharacterEllipsis"/></StackPanel>
+      </Grid>
+      <Button x:Name="InstallDriverButton" Content="安装 WinFsp 挂载组件 ↗" Visibility="Collapsed" Height="30" FontSize="11" Margin="0,0,0,10" HorizontalAlignment="Left"/>
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="50"/></Grid.ColumnDefinitions>
+        <Button x:Name="MountButton" Style="{StaticResource Primary}" Content="挂载磁盘" AutomationProperties.Name="挂载磁盘"/>
+        <Button x:Name="UnmountButton" Style="{StaticResource Primary}" Content="安全卸载" Visibility="Collapsed" AutomationProperties.Name="安全卸载"/>
+        <Button x:Name="OpenButton" Grid.Column="1" Margin="8,0,0,0" Height="44" Content="&#xE8A7;" FontFamily="Segoe MDL2 Assets" FontSize="15" Padding="0" ToolTip="打开磁盘" AutomationProperties.Name="打开磁盘"/>
+      </Grid>
+      <Expander x:Name="ConnectionExpander" Header="连接设置" Margin="0,10,0,0">
+        <StackPanel>
+          <StackPanel x:Name="ConnectionFields">
+            <TextBlock Text="服务器地址" Style="{StaticResource FieldLabel}"/><TextBox x:Name="UrlInput" AutomationProperties.Name="WebDAV 地址" ToolTip="完整 WebDAV 接口地址，如 https://example.com/dav/"/>
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="82"/></Grid.ColumnDefinitions>
+              <StackPanel Margin="0,0,10,0"><TextBlock Text="磁盘名称" Style="{StaticResource FieldLabel}"/><TextBox x:Name="VolumeLabelInput" MaxLength="32" AutomationProperties.Name="磁盘名称" ToolTip="显示在此电脑中的名称，支持中文。"/></StackPanel>
+              <StackPanel Grid.Column="1"><TextBlock Text="盘符" Style="{StaticResource FieldLabel}"/><ComboBox x:Name="DriveInput" AutomationProperties.Name="挂载盘符" ToolTip="已挂载时可以选择新盘符，再点击应用更改。"/></StackPanel>
+            </Grid>
+            <TextBlock Text="远程子目录 · 留空为根目录" Style="{StaticResource FieldLabel}"/><TextBox x:Name="RemoteInput" AutomationProperties.Name="远程子目录"/>
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <StackPanel Margin="0,0,10,0"><TextBlock Text="用户名" Style="{StaticResource FieldLabel}"/><TextBox x:Name="UserInput" AutomationProperties.Name="用户名"/></StackPanel>
+              <StackPanel Grid.Column="1"><TextBlock Text="密码" Style="{StaticResource FieldLabel}"/><PasswordBox x:Name="PasswordInput" AutomationProperties.Name="密码"/></StackPanel>
+            </Grid>
+          </StackPanel>
+          <Button x:Name="ApplyMountChangesButton" Content="应用盘符和名称" Visibility="Collapsed" Margin="0,10,0,5" ToolTip="等待上传完成后卸载旧磁盘，再用新的盘符和名称挂载。"/>
+          <StackPanel x:Name="OptionFields" Margin="0,13,0,6">
+            <CheckBox x:Name="RememberInput" Content="记住密码 · 本机加密"/>
+            <CheckBox x:Name="ReadOnlyInput" Content="只读挂载"/>
+            <CheckBox x:Name="AutoMountInput" Content="启动时自动挂载"/>
+            <CheckBox x:Name="LoginInput" Content="登录 Windows 后自动启动"/>
+            <CheckBox x:Name="SilentInput" Content="登录后静默到托盘"/>
+          </StackPanel>
+          <Expander Header="更多选项">
+            <StackPanel x:Name="AdvancedFields">
+              <TextBlock Text="rclone 路径 · 留空自动查找" Style="{StaticResource FieldLabel}"/>
+              <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="54"/></Grid.ColumnDefinitions><TextBox x:Name="RcloneInput" AutomationProperties.Name="rclone 路径"/><Button x:Name="BrowseButton" Grid.Column="1" Content="选择" Height="35" Padding="0" Margin="7,0,0,0"/></Grid>
+              <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="92"/></Grid.ColumnDefinitions><StackPanel Margin="0,0,10,0"><TextBlock Text="服务器类型" Style="{StaticResource FieldLabel}"/><ComboBox x:Name="VendorInput"/></StackPanel><StackPanel Grid.Column="1"><TextBlock Text="缓存目标 GiB" Style="{StaticResource FieldLabel}"/><TextBox x:Name="CacheInput" Text="5"/></StackPanel></Grid>
+              <WrapPanel Margin="0,11,0,0"><Button x:Name="RcloneLink" Content="rclone" Height="28" FontSize="10" Margin="0,0,6,0"/><Button x:Name="WinFspLink" Content="WinFsp" Height="28" FontSize="10" Margin="0,0,6,0"/><Button x:Name="DataLink" Content="数据目录" Height="28" FontSize="10"/></WrapPanel>
+            </StackPanel>
+          </Expander>
+          <Grid Margin="0,10,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Button x:Name="TestButton" Content="测试连接" Margin="0,0,5,0"/><Button x:Name="SaveButton" Grid.Column="1" Content="保存设置" Margin="5,0,0,0"/></Grid>
+        </StackPanel>
+      </Expander>
+      <Expander x:Name="LogExpander" Header="运行记录"><TextBox x:Name="LogText" IsReadOnly="True" Height="105" VerticalContentAlignment="Stretch" FontFamily="Consolas, Microsoft YaHei UI" FontSize="10" AcceptsReturn="True" TextWrapping="NoWrap" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Hidden"/></Expander>
+      <TextBlock Text="拖动顶部移动 · 绿色圆点置顶 · 关闭后留在托盘" FontSize="9" Foreground="#69717E" HorizontalAlignment="Center" Margin="0,7,0,1"/>
+    </StackPanel>
+  </ScrollViewer>
+</Border>
