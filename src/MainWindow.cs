@@ -208,7 +208,10 @@ namespace DavDisk
         }
         internal async Task InitializeAsync()
         {
-            if (loadError != null || preview) return;
+            if (preview || !await BeginOperationAsync()) return;
+            try { await CleanOfflineCacheAsync(); }
+            finally { busy = false; UpdateActions(); }
+            if (loadError != null || quitting) return;
             if (loaded.AutoMount) await MountClickedAsync(true);
         }
         private Settings ReadSettings()
@@ -458,10 +461,18 @@ namespace DavDisk
         private void TryOpen(string location) { try { Program.Open(location); } catch (Exception ex) { ShowError(ex); } }
         internal void RestoreWindow() { Show(); WindowState = WindowState.Normal; Activate(); }
         private void HideToTray() { if (preview) Close(); else Hide(); }
+        private async Task CleanOfflineCacheAsync()
+        {
+            int count = await Task.Run(() => CacheGuard.CleanOffline(Path.Combine(SettingsStore.AppDirectory, "cache")));
+            AddLog("已清理 " + count + " 个已同步缓存文件。");
+        }
         private async Task QuitAsync()
         {
             if (busy) { if (!silent) RestoreWindow(); return; }
             if (backend != null || wantMounted) { if (!await UnmountClickedAsync()) return; }
+            if (!await BeginOperationAsync()) return;
+            try { await CleanOfflineCacheAsync(); }
+            finally { busy = false; }
             quitting = true; Close();
         }
         private void OnClosing(object sender, CancelEventArgs args)

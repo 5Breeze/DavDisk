@@ -6,7 +6,7 @@ using System.Windows.Threading;
 
 [assembly: System.Reflection.AssemblyTitle("DavDisk")]
 [assembly: System.Reflection.AssemblyDescription("轻量 WebDAV 磁盘挂载工具")]
-[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.2.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace DavDisk

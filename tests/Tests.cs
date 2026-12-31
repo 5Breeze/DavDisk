@@ -215,6 +215,31 @@ namespace DavDisk
                 Check(CacheGuard.HasOpenFiles(localCache, data), "open cache handles prevent unmount eligibility even when upload queue is empty");
             Check(!CacheGuard.HasOpenFiles(localCache, data), "closed cache files release the unmount guard");
             Reject(() => CacheGuard.HasOpenFiles(localCache, scratch), "cache guard rejects paths outside this connection");
+            Directory.CreateDirectory(Path.Combine(data, "empty", "leaf"));
+            string meta = Path.Combine(localCache, "vfsMeta");
+            Directory.CreateDirectory(Path.Combine(meta, "empty"));
+            string unrelated = Path.Combine(localCache, "other");
+            Directory.CreateDirectory(unrelated);
+            CacheGuard.PruneEmptyDirectories(localCache);
+            Check(!Directory.Exists(Path.Combine(data, "empty")) && !Directory.Exists(meta), "empty cache directories are pruned bottom-up");
+            Check(File.ReadAllText(file) == "pending data" && Directory.Exists(unrelated), "cleanup preserves recovery files and unrelated directories");
+            string id = new string('a', 24);
+            string offline = Path.Combine(scratch, "offline", id);
+            string cached = Path.Combine(offline, "vfs", "dav" + id);
+            string metadata = Path.Combine(offline, "vfsMeta", "dav" + id);
+            Directory.CreateDirectory(cached); Directory.CreateDirectory(metadata);
+            string cleanMeta = Json.Write(new { Dirty = false, Fingerprint = "3", Size = 3 });
+            foreach (string name in new[] { "clean", "dirty", "bad", "unknown", "locked", "missing", "changed" })
+            {
+                File.WriteAllText(Path.Combine(cached, name), name == "changed" ? "more" : "abc");
+                if (name != "missing") File.WriteAllText(Path.Combine(metadata, name),
+                    name == "dirty" ? cleanMeta.Replace("false", "true") : name == "bad" ? "{" : name == "unknown" ? "{}" : cleanMeta);
+            }
+            using (FileStream locked = File.OpenRead(Path.Combine(cached, "locked")))
+                Check(CacheGuard.CleanOffline(Path.Combine(scratch, "offline")) == 1 && Directory.GetFiles(cached).Length == 6
+                    && !File.Exists(Path.Combine(cached, "clean")) && !File.Exists(Path.Combine(metadata, "clean")), "offline cleanup only removes verified clean pairs");
+            Check(CacheGuard.CleanOffline(Path.Combine(scratch, "offline")) == 1 && Directory.GetFiles(cached).Length == 5,
+                "next pass retries unlocked files and keeps uncertain recovery data");
             QuotaInfo quota = QuotaInfo.Parse(Json.Read("{\"used\":128,\"free\":384}"));
             Check(quota.Total == 512 && quota.HasRatio && quota.Percent == 25, "capacity is derived from actual server quota fields");
             Check(!QuotaInfo.Parse(Json.Read("{}")).HasAny, "missing quota remains unknown instead of a fictional 1 PiB");
@@ -321,15 +346,36 @@ namespace DavDisk
                     await backend.StopAsync(); Check(!backend.IsRunning, "backend exits through core/quit");
                     if (hasWinFsp)
                     {
+                        Check(CacheGuard.CleanOffline(Path.Combine(scratch, "cache")) > 0, "offline cleanup recognizes genuine rclone metadata after safe shutdown");
                         Settings relocated = settings.Copy(); relocated.VolumeLabel = "自定义资料盘";
                         for (char c = 'Z'; c >= 'D'; c--)
                             if (c + ":" != settings.Drive && !Array.Exists(Environment.GetLogicalDrives(), value => value.StartsWith(c + ":", StringComparison.OrdinalIgnoreCase))) { relocated.Drive = c + ":"; break; }
                         using (Backend remounted = new Backend(relocated, delegate { }, Path.Combine(scratch, "cache")))
                         {
                             Check(remounted.CacheRoot == backend.CacheRoot && relocated.Drive != settings.Drive, "switching drive letters and names retains the original recovery cache");
-                            await remounted.StartAsync(); await remounted.TestConnectionAsync(); await remounted.MountAsync();
+                            await remounted.StartAsync(); await remounted.TestConnectionAsync();
+                            await remounted.MountAsync(TimeSpan.FromSeconds(2), TimeSpan.FromMilliseconds(250));
                             Check(remounted.MountConfirmed && new DriveInfo(relocated.Drive + "\\").VolumeLabel == "自定义资料盘", "same WebDAV is remounted at a new drive letter with the new custom label");
-                            await remounted.UnmountAsync(Console.WriteLine); await remounted.StopAsync();
+                            string driveRoot = relocated.Drive + "\\";
+                            string readPath = Path.Combine(driveRoot, "hello.txt");
+                            string writePath = Path.Combine(driveRoot, "pending.txt");
+                            using (FileStream writer = File.Create(writePath))
+                            {
+                                writer.WriteByte(42);
+                                writer.Flush();
+                                File.ReadAllBytes(readPath);
+                                string dataRoot = (await remounted.GetUploadStateAsync()).DataPath;
+                                string cachedRead = Path.Combine(dataRoot, "hello.txt");
+                                Check(File.Exists(cachedRead), "full mode caches the test read");
+                                for (int i = 0; i < 40 && File.Exists(cachedRead); i++) await Task.Delay(250);
+                                Check(!File.Exists(cachedRead), "VFS automatically evicts idle reads while mounted");
+                                Check(File.Exists(Path.Combine(dataRoot, "pending.txt")), "cleanup preserves an open write");
+                                writer.WriteByte(43);
+                            }
+                            await remounted.UnmountAsync(Console.WriteLine);
+                            byte[] uploaded = File.ReadAllBytes(Path.Combine(files, "音乐", "pending.txt"));
+                            Check(uploaded.Length == 2 && uploaded[0] == 42 && uploaded[1] == 43, "write survives cleanup and uploads intact");
+                            await remounted.StopAsync();
                         }
                     }
                 }

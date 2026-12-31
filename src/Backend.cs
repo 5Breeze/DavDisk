@@ -232,7 +232,12 @@ namespace DavDisk
         {
             return QuotaInfo.Parse(await CallAsync("operations/about", new { fs = Remote }, 15000).ConfigureAwait(false));
         }
-        public async Task MountAsync()
+        public Task MountAsync()
+        {
+            return MountAsync(TimeSpan.FromMinutes(10), TimeSpan.FromSeconds(30));
+        }
+
+        internal async Task MountAsync(TimeSpan cacheMaxAge, TimeSpan cachePollInterval)
         {
             if (Array.Exists(Environment.GetLogicalDrives(), d => d.StartsWith(Configuration.Drive, StringComparison.OrdinalIgnoreCase)))
                 throw new IOException("盘符 " + Configuration.Drive + " 已被占用，请选择其他盘符。");
@@ -243,7 +248,16 @@ namespace DavDisk
                     fs = Remote, mountPoint = Configuration.Drive, mountType = "cmount",
                     _async = true,
                     mountOpt = new { VolumeName = Configuration.VolumeLabel, NetworkMode = false },
-                    vfsOpt = new { CacheMode = "full", CacheMaxSize = (long)Configuration.CacheGiB * 1024 * 1024 * 1024, CacheMaxAge = 24L * 60 * 60 * 1000000000, CacheMinFreeSpace = 512L * 1024 * 1024, WriteBack = 1000000000L, DirCacheTime = 30L * 1000000000, ReadOnly = Configuration.ReadOnly }
+                    vfsOpt = new {
+                        CacheMode = "full",
+                        CacheMaxSize = (long)Configuration.CacheGiB * 1024 * 1024 * 1024,
+                        // rclone RC durations are nanoseconds. Let VFS protect dirty and open files.
+                        CacheMaxAge = checked(cacheMaxAge.Ticks * 100L),
+                        CachePollInterval = checked(cachePollInterval.Ticks * 100L),
+                        CacheMinFreeSpace = 512L * 1024 * 1024,
+                        WriteBack = 1000000000L, DirCacheTime = 30L * 1000000000,
+                        ReadOnly = Configuration.ReadOnly
+                    }
                 }, 6000).ConfigureAwait(false);
                 mountJob = Json.Number(submitted, "jobid");
                 Stopwatch wait = Stopwatch.StartNew();
@@ -343,6 +357,7 @@ namespace DavDisk
             if (quiet < 2) throw new InvalidOperationException("仍有文件等待上传、上传错误或缓存空间不足，已保留挂载。请恢复网络、关闭正在使用磁盘的程序，然后重试。");
             await CallAsync("mount/unmount", new { mountPoint = Configuration.Drive }, 30000).ConfigureAwait(false);
             MountRequested = false; MountConfirmed = false;
+            await Task.Run(() => CacheGuard.PruneEmptyDirectories(CacheRoot)).ConfigureAwait(false);
         }
         public async Task StopAsync()
         {

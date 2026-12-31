@@ -160,6 +160,116 @@ namespace DavDisk
 
     internal static class CacheGuard
     {
+        // Run only before mounting or after the backend has stopped.
+        internal static int CleanOffline(string cacheBase)
+        {
+            int removed = 0;
+            TryCacheIO(delegate {
+                if (!Regular(cacheBase)) return;
+                foreach (string root in Directory.GetDirectories(cacheBase))
+                {
+                    string id = Path.GetFileName(root);
+                    if (id.Length != 24 || !System.Text.RegularExpressions.Regex.IsMatch(id, "^[0-9a-f]+$")) continue;
+                    TryCacheIO(delegate {
+                        if (!Regular(root)) return;
+                        string data = Path.Combine(root, "vfs"), meta = Path.Combine(root, "vfsMeta");
+                        if (Directory.Exists(data) && Directory.Exists(meta) && Regular(data) && Regular(meta))
+                        {
+                            foreach (string remote in Directory.GetDirectories(meta, "dav" + id + "*"))
+                                removed += CleanPairs(Path.Combine(data, Path.GetFileName(remote)), remote);
+                        }
+                        PruneEmptyDirectories(root);
+                    });
+                }
+            });
+            return removed;
+        }
+
+        private static bool Regular(string path)
+        {
+            return (File.GetAttributes(path) & FileAttributes.ReparsePoint) == 0;
+        }
+
+        private static void TryCacheIO(Action action)
+        {
+            try { action(); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            catch (System.Security.SecurityException) { }
+        }
+
+        private static int CleanPairs(string data, string meta)
+        {
+            int removed = 0;
+            TryCacheIO(delegate {
+                if (!Regular(meta) || !Regular(data)) return;
+                foreach (string child in Directory.GetDirectories(meta))
+                    removed += CleanPairs(Path.Combine(data, Path.GetFileName(child)), child);
+                foreach (string info in Directory.GetFiles(meta))
+                {
+                    TryCacheIO(delegate {
+                        string file = Path.Combine(data, Path.GetFileName(info));
+                        if (!Regular(info) || !Regular(file)) return;
+                        using (FileStream metadata = File.Open(info, FileMode.Open, FileAccess.Read, FileShare.None))
+                        using (FileStream content = File.Open(file, FileMode.Open, FileAccess.Read, FileShare.Delete))
+                        {
+                            if (metadata.Length > 1048576) return;
+                            using (StreamReader reader = new StreamReader(metadata))
+                            {
+                                if (!IsClean(reader.ReadToEnd(), content.Length)) return;
+                                File.Delete(file);
+                                removed++;
+                            }
+                        }
+                        File.Delete(info);
+                    });
+                }
+            });
+            return removed;
+        }
+
+        private static bool IsClean(string json, long length)
+        {
+            try
+            {
+                Dictionary<string, object> state = Json.Read(json);
+                object dirty, fingerprint, size;
+                return state != null && state.TryGetValue("Dirty", out dirty) && false.Equals(dirty)
+                    && state.TryGetValue("Fingerprint", out fingerprint) && !string.IsNullOrWhiteSpace(fingerprint as string)
+                    && state.TryGetValue("Size", out size) && (size is int || size is long) && Convert.ToInt64(size) == length;
+            }
+            catch (ArgumentException) { return false; }
+            catch (InvalidOperationException) { return false; }
+            catch (FormatException) { return false; }
+            catch (OverflowException) { return false; }
+        }
+
+        // Never follow junctions or remove non-empty directories.
+        internal static void PruneEmptyDirectories(string cacheRoot)
+        {
+            try
+            {
+                if ((File.GetAttributes(cacheRoot) & FileAttributes.ReparsePoint) != 0) return;
+                Prune(Path.Combine(cacheRoot, "vfs"));
+                Prune(Path.Combine(cacheRoot, "vfsMeta"));
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
+        private static void Prune(string folder)
+        {
+            try
+            {
+                if ((File.GetAttributes(folder) & FileAttributes.ReparsePoint) != 0) return;
+                foreach (string child in Directory.GetDirectories(folder)) Prune(child);
+                // Non-recursive deletion also protects files created during traversal.
+                if (Directory.GetFileSystemEntries(folder).Length == 0) Directory.Delete(folder, false);
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
         public static bool HasOpenFiles(string cacheRoot, string dataPath)
         {
             if (string.IsNullOrEmpty(dataPath)) throw new InvalidDataException("后端未返回缓存路径，无法检查文件占用。");
